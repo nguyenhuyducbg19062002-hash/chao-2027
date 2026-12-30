@@ -94,18 +94,21 @@ button{font:inherit;cursor:pointer;color:inherit}
 .pill b{color:var(--lantern);font-weight:600}
 #music{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass-2);font-size:13px}
 #music .bars{display:flex;gap:2px;align-items:flex-end;height:14px}
-#music .bars i{width:3px;height:4px;background:var(--ink-faint);border-radius:2px}
+#music .bars i{width:3px;height:6px;background:var(--lantern);opacity:.8;border-radius:2px}
+#music .bars i:nth-child(2){height:11px}#music .bars i:nth-child(3){height:8px}
+#music::before{content:"♪";font-size:15px;line-height:1;color:var(--lantern);margin-right:-2px}
 #music[aria-pressed="true"] .bars i{background:var(--lantern);animation:eq 1s ease-in-out infinite}
 #music[aria-pressed="true"] .bars i:nth-child(2){animation-delay:-.3s}
 #music[aria-pressed="true"] .bars i:nth-child(3){animation-delay:-.6s}
 @keyframes eq{0%,100%{height:4px}50%{height:14px}}
 @media (max-width:860px){.topnav{display:none}.top .pill{margin-left:auto}}
-@media (max-width:420px){.brand span.num{display:none}.top .wrap{gap:8px}.brand{font-size:18px;gap:8px}.logo{width:30px;height:30px}.top .pill{font-size:12px;padding:6px 10px;min-width:0;overflow:hidden;text-overflow:ellipsis}#music{padding:0 11px;flex:none}#music .lbl{display:none}}
-@media (max-width:420px){.top .pill{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand{flex:0 1 auto;min-width:0;overflow:hidden}}
+@media (max-width:420px){.brand span.num{display:none}.top .wrap{gap:8px}.brand{font-size:18px;gap:8px}.logo{width:30px;height:30px}.top .pill{font-size:12px;padding:6px 10px}#music{padding:0 11px;flex:none}#music .lbl{display:none}}
+@media (max-width:420px){.top .pill{flex:none;overflow:visible;text-overflow:clip;padding:6px 9px}#pill[data-cd] #pill-lbl{display:none}.brand{flex:none;overflow:visible;padding-right:4px}.brand{font-size:17px}}
+@media (max-width:370px){.brand .logo{width:26px;height:26px}.brand{font-size:15.5px;gap:6px}.top .pill{font-size:11.5px;padding:6px 8px}.top .wrap{gap:6px}}
 @media (max-width:370px){.brand{font-size:16px}.top .wrap{gap:6px}#music{min-width:40px;padding:0 9px}}
 
 /* ---------- Thanh tab dưới (điện thoại) ---------- */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;background:rgba(7,11,31,.9);border-top:1px solid rgba(245,194,107,.16);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;background:rgba(10,10,30,.96);border-top:1px solid rgba(245,194,107,.16);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .tabs a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:11px;color:var(--ink-faint);padding:6px 2px;border-radius:12px}
 .tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current="page"]{color:var(--lantern)}
@@ -430,7 +433,8 @@ body.fw-top #fw{z-index:130}
   border:1px solid rgba(245,194,107,.35);background:rgba(20,8,20,.45);color:rgba(255,231,194,.85);border-radius:999px;padding:0 16px;min-height:40px;display:inline-flex;align-items:center;font-size:13px;line-height:1;cursor:pointer;
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .4s}
 .il-skip:hover{color:#FFF3DC;border-color:#F5C26B}
-#intro.il-leaving .il-skip{opacity:0;pointer-events:none}
+#intro.il-leaving .il-skip,#intro.il-read .il-skip{opacity:0;pointer-events:none}
+@media (max-width:560px){.il-skip{min-height:44px}}
 
 /* sân khấu + phong thư */
 .il-stage{position:absolute;inset:0;z-index:4;pointer-events:none}
@@ -3842,8 +3846,9 @@ try { window.__LOW = !!(window.matchMedia && matchMedia("(pointer: coarse)").mat
     if (left > 0){
       var f = split(left);
       setText("c-d", String(f.d), true); setText("c-h", pad(f.h), true); setText("c-m", pad(f.m), true); setText("c-s", pad(f.s), true);
-      setText("pill-lbl", mode === "am" ? "Tết còn" : "Còn"); setText("pill-time", f.str);
-    } else { setText("pill-lbl", "Chúc mừng"); setText("pill-time", "năm mới!"); }
+      $("pill").setAttribute("data-cd", "1"); var nar = innerWidth <= 365;
+      setText("pill-lbl", mode === "am" ? "Tết còn" : "Còn"); setText("pill-time", nar && f.d ? f.d + "n " + pad(f.h) + ":" + pad(f.m) + ":" + pad(f.s) : f.str);
+    } else { $("pill").removeAttribute("data-cd"); setText("pill-lbl", "Chúc mừng"); setText("pill-time", "năm mới!"); }
     if (TARGET - n > 0) setText("lock-time", split(TARGET - n).str);
     ["duong", "am"].forEach(function(k){
       var l = EVENTS[k].t - n;
@@ -3914,7 +3919,7 @@ try { window.__LOW = !!(window.matchMedia && matchMedia("(pointer: coarse)").mat
     if (e.key === "Escape" && previewing && fin && !$("final").classList.contains("is-reveal")){ e.preventDefault(); endPreview(); pageInert(false); try { $("preview").focus({preventScroll: true}); } catch(_){} }
   });
   $("preview").addEventListener("click", function(){
-    var soon = ["duong", "am"].some(function(k){ var d = EVENTS[k].t - Date.now(); return d > -90000 && d < 45000 && !realDone[k]; });
+    var soon = ["duong", "am"].some(function(k){ var d = EVENTS[k].t - Date.now(); return d > -90000 && d < 52000 && !realDone[k]; });
     if (!previewing && soon){   /* sắp tới (hoặc vừa qua) giờ thật: không chen bản xem thử */
       var pb = $("preview"); if (!pb.dataset.o) pb.dataset.o = pb.textContent;
       pb.textContent = "Sắp đến giờ thật, chờ chút nhé"; clearTimeout(pb._t); pb._t = setTimeout(function(){ pb.textContent = pb.dataset.o; }, 2500);
@@ -4087,7 +4092,7 @@ var LUNAR = (function(){
   function startSynth(){ ac.resume(); clearInterval(musicTimer); playStep(); musicTimer = setInterval(playStep, 450); }
   function useSong(url, name){
     songUrl = url;
-    if (musicOn && url){ clearInterval(musicTimer); audio.src = url; audio.play().catch(function(){ if (musicOn && songUrl === url) try { startSynth(); } catch(e){} }); $("music-label").textContent = "Đang phát"; }
+    if (musicOn && url){ clearInterval(musicTimer); if (audio.getAttribute("src") !== url) audio.src = url; if (audio.paused) audio.play().catch(function(){ if (musicOn && songUrl === url) try { startSynth(); } catch(e){} }); $("music-label").textContent = "Đang phát"; }
     else if (musicOn && !url && !audio.paused){ audio.pause(); try { startSynth(); } catch(e){} }
   }
   function toggleMusic(){
@@ -4095,7 +4100,7 @@ var LUNAR = (function(){
       if (!ac){ ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination); }
       musicOn = !musicOn;
       if (window.FW && FW.setAudio) FW.setAudio(musicOn ? ac : null, master);
-      if (musicOn){ if (songUrl){ clearInterval(musicTimer); if (audio.getAttribute("src") !== songUrl) audio.src = songUrl; audio.play().catch(function(){ startSynth(); }); } else startSynth(); }
+      if (musicOn){ if (songUrl){ clearInterval(musicTimer); if (audio.getAttribute("src") !== songUrl) audio.src = songUrl; audio.play().catch(function(e){ if (musicOn && songUrl && !(e && e.name === "AbortError")) startSynth(); }); } else startSynth(); }
       else { clearInterval(musicTimer); audio.pause(); }
     } catch(e){ musicOn = false; }
     $("music").setAttribute("aria-pressed", String(musicOn));
