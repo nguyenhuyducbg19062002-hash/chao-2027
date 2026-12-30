@@ -2701,7 +2701,6 @@ html{overflow-x:clip}
     previewId++; if (window.FW) FW.stop();
     previewing = true; fin = null; done = {duong: false, am: false}; celebrated = false;
     offset = EVENTS[mode].t - Date.now() - 10400;
-    if (!musicOn) toggleMusic();
     tick();
   });
   if (Date.now() >= TARGET){ celebrated = true; setNewYearUI(true); }
@@ -2878,7 +2877,6 @@ var LUNAR = (function(){
   $("music").addEventListener("click", toggleMusic);
   $("final-mute").addEventListener("click", toggleMusic);
   $("start").addEventListener("click", function(){
-    if (!musicOn) toggleMusic();
     try { if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(function(){}); } catch(e){}
     $("start").textContent = "Đang chờ cùng bạn";
     startFireworks(900);
@@ -3035,7 +3033,7 @@ var LUNAR = (function(){
       }
     })();
 
-    function music(){ try { if (typeof musicOn !== "undefined" && !musicOn && typeof toggleMusic === "function") toggleMusic(); } catch(e){} }
+    function music(){ /* không tự bật nhạc: chỉ phát khi người xem bấm nút Nhạc */ }
     function shell(type, x, y, c){
       try {
         if (window.FW && typeof FW.burst === "function"){ FW.burst(type, x, y, c); return; }
